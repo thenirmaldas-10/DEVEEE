@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For Deveee 💖</title>
+<style>
+  :root{
+    --bg:#FFF0F6; /* soft pink */
+    --card:#ffffffcc;
+    --accent:#ff6fa3;
+    --text:#3b2b2b;
+  }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{
+    background: linear-gradient(180deg, var(--bg), #FFF6F9);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    overflow:hidden;
+  }
+  .wrap{
+    width:100%;max-width:720px;background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.08);
+    padding:28px;backdrop-filter:blur(6px);text-align:center;
+  }
+  h1{margin:6px 0 4px;font-size:28px;color:var(--accent);letter-spacing:0.5px;}
+  p.lead{color:var(--text);margin:0 0 18px;font-size:16px;}
+  .heart {font-size:36px;transform:translateY(0);animation:beat 1.25s infinite;}
+  @keyframes beat{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .question{
+    margin:10px auto 18px;padding:16px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.04);
+    max-width:520px;box-shadow:0 6px 18px rgba(0,0,0,.04);text-align:left;
+  }
+  .qtext{font-weight:600;color:#333;margin-bottom:8px;}
+  input[type="text"], input[type="date"]{
+    width:100%;padding:10px;border-radius:8px;border:1px solid #eee;font-size:16px;box-sizing:border-box;
+  }
+  .btn{
+    margin-top:12px;display:inline-block;padding:10px 16px;border-radius:10px;background:var(--accent);color:white;
+    text-decoration:none;font-weight:600;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(255,111,163,.18);
+  }
+  .hidden{display:none}
+  .final{
+    margin-top:18px;padding:18px;border-radius:12px;background:linear-gradient(90deg,#fff0f6,#fffaf0);
+    box-shadow:0 6px 18px rgba(0,0,0,.03);
+  }
+  .photo{width:100%;max-width:420px;border-radius:12px;margin-top:12px}
+  .small{font-size:13px;color:#666;margin-top:8px}
+  footer{margin-top:12px;color:#8a6b7a;font-size:12px}
+  /* simple confetti hearts */
+  .confetti {position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+  .heartDrop{position:absolute;font-size:18px;opacity:.85;animation:fall 3.8s linear forwards}
+  @keyframes fall{0%{transform:translateY(-20vh) rotate(0) scale(.9)}100%{transform:translateY(110vh) rotate(360deg) scale(1.05);opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column">
+    <div class="heart">💗</div>
+    <h1 id="greeting">Hello Deveee… Welcome</h1>
+    <p class="lead">A little game I made just for you — answer the questions and enjoy your surprise 💕</p>
+  </div>
+
+  <!-- Question container (we will use JS to show them one by one) -->
+  <div id="qbox" aria-live="polite"></div>
+
+  <div id="finalBox" class="hidden final">
+    <h2 style="color:var(--accent)">You finished! ✨</h2>
+    <p class="small" id="summaryText">Summary of your answers:</p>
+    <div id="answersList" style="text-align:left;margin-top:8px"></div>
+
+    <!-- optional photo: place an image into repo and change src to match file name -->
+    <img id="surprisePhoto" class="photo hidden" src="" alt="Surprise photo" />
+
+    <p style="margin-top:12px;font-weight:600">Message from Nirmal:</p>
+    <p style="margin:0 0 8px">Deveee — every day with you is my favourite day. This is my small way of reminding you how much you mean to me. ❤️</p>
+    <button id="replay" class="btn" onclick="location.reload()">Play again</button>
+    <footer>Made with 💖 by Nirmal</footer>
+  </div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+  // Questions you can change later
+  const questions = [
+    {id:'q1',text:"When did you first meet your boyfriend?", type:'date', placeholder:''},
+    {id:'q2',text:"What was the first thing you noticed about him?", type:'text', placeholder:'e.g., his smile'},
+    {id:'q3',text:"Your favourite memory together?", type:'text', placeholder:'a short sentence'},
+    {id:'q4',text:"Write a short note to him (optional)", type:'text', placeholder:'I love when...'}
+  ];
+
+  const qbox = document.getElementById('qbox');
+  const answers = {};
+  let idx=0;
+
+  function showQuestion(i){
+    if(i >= questions.length) return showFinal();
+    const q = questions[i];
+    qbox.innerHTML = `
+      <div class="question" id="${q.id}">
+        <div class="qtext">${q.text}</div>
+        <input id="${q.id}_input" type="${q.type}" placeholder="${q.placeholder}">
+        <div style="text-align:right">
+          <button class="btn" style="margin-top:10px" onclick="saveAnswer('${q.id}')">Next</button>
+        </div>
+      </div>
+    `;
+    // focus input on mobile
+    const inp = document.getElementById(q.id + '_input');
+    setTimeout(()=> inp.focus(),350);
+  }
+
+  function saveAnswer(qid){
+    const inp = document.getElementById(qid + '_input');
+    if(!inp) return;
+    const val = inp.value.trim();
+    // require date for first question
+    if(qid==='q1' && val===''){
+      alert('Please pick a date (so I know when you first met!).');
+      return;
+    }
+    answers[qid] = val || '(no answer)';
+    idx++;
+    showQuestion(idx);
+  }
+
+  function showFinal(){
+    qbox.classList.add('hidden');
+    const finalBox = document.getElementById('finalBox');
+    finalBox.classList.remove('hidden');
+
+    // populate summary
+    const al = document.getElementById('answersList');
+    al.innerHTML = '';
+    questions.forEach(q=>{
+      const v = answers[q.id] || '(no answer)';
+      const row = document.createElement('div');
+      row.innerHTML = '<strong>'+q.text+'</strong><div style="margin:6px 0 12px">'+(v)+'</div>';
+      al.appendChild(row);
+    });
+
+    // show a surprise photo (if you uploaded any into the repo)
+    // Edit the filename below to the image you upload, e.g., "/yourImage.jpg"
+    const img = document.getElementById('surprisePhoto');
+    // default: hidden. If you upload "surprise.jpg" to repo, uncomment below:
+    // img.src = 'surprise.jpg'; img.classList.remove('hidden');
+
+    // confetti hearts
+    burstHearts();
+  }
+
+  function burstHearts(){
+    const container = document.getElementById('confetti');
+    for(let i=0;i<14;i++){
+      const span = document.createElement('div');
+      span.className='heartDrop';
+      span.style.left = (10 + Math.random()*80) + '%';
+      span.style.fontSize = (14 + Math.random()*26) + 'px';
+      span.style.animationDuration = (3 + Math.random()*2.4)+'s';
+      span.style.top = '-10vh';
+      span.innerText = Math.random()>.4 ? '💗' : '💞';
+      container.appendChild(span);
+      setTimeout(()=>span.remove(),5200);
+    }
+  }
+
+  // start
+  showQuestion(0);
+</script>
+</body>
+</html>
